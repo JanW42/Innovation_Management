@@ -1,88 +1,60 @@
-# Innovation Management
-Nachhall – MVP Nachlass- und Vertragsverwaltung
+﻿# Innovation Management
+Nachhall – Estate and Contract Management MVP
 
-Ruhige React-Web-App für Angehörige nach einem Sterbefall (Deutschland):
-Konten und Kontoauszüge verwalten, Verträge automatisch erkennen,
-Anbieter-Seiten recherchieren, Kündigungen freigeben und den Fortschritt
-mit Familienmitgliedern teilen. Design: Schwarz/Weiß, Kreuz und Rebzweig.
+![Start UP Concept](./src/Concept.png)
 
-## Starten
+Nachhall helps families in Germany manage accounts, documents and contracts after a death. A shared workspace brings recurring payments, cancellation progress and next steps together in a calm, minimalist interface.
 
-    npm install
-    npm run dev          # http://localhost:3000
+## Features
 
-Produktionslauf:
+- **Family collaboration:** create cases, invite relatives by code and assign owner, editor or viewer roles with separate cancellation approval rights.
+- **Accounts and documents:** manage multiple bank accounts, dated balances, statements and death certificates; upload PDF, JPG, PNG or CSV files for extraction and review.
+- **Contract overview:** detect recurring payments, review suggestions, add contracts manually and track monthly costs, payment intervals and status.
+- **Provider research:** find official provider links through OpenAI web search or use curated links when web search is unavailable.
+- **Cancellation workflow:** select individual or multiple contracts, preview and approve notices, generate letter PDFs or portal tasks, and track confirmations and contract end dates. Email delivery is currently simulated.
+- **Practical support:** use a streaming help chat, a checklist with sources and a dedicated funeral director contact section.
 
-    npm run build
-    npm start
+## Hosting, Domain and HTTPS
 
-Tests:
+The app can be hosted on a **Node.js server or VPS with a custom domain and an HTTPS/TLS certificate**. Recommended deployment setup:
 
-    npm test             # Fachlogik (Vertragserkennung)
-    node smoke-test.mjs  # End-to-End gegen laufenden Server (npm start)
+- Point the domain's DNS records to the host and use a reverse proxy such as Caddy or Nginx in front of the app on port `3000`.
+- Enable HTTPS with a valid TLS certificate, automatic renewal and HTTP-to-HTTPS redirects.
+- Set `APP_BASE_URL` to the public `https://` address and keep API keys in server-side environment variables.
+- Run a single persistent app instance with automatic restarts; preserve and back up `data/app.db` and `data/uploads/` across deployments.
+- Ensure the host can reach the selected AI endpoint; a local llama.cpp server requires private network connectivity.
 
-## Konfiguration (.env)
+## Technical Overview
 
-Die App nutzt per Vorrang das lokale Sprachmodell (llama.cpp) und fällt
-sonst auf OpenAI bzw. Demo-Modus zurück:
+**Next.js 15, React 19, TypeScript, Tailwind CSS and Zod.** The current MVP uses SQLite via sql.js, private local uploads, email/password authentication, central case permissions and an in-process job queue for extraction, research and cancellation processing.
 
-- `LLM_BASE_URL` – gesetzt (aktuell `http://192.168.188.22:8080/v1`):
-  Chat, Bild-/Dokument-Extraktion und Anbieter-Recherche laufen über das
-  lokale Qwen-Modell (OpenAI-kompatible API). Reasoning ist per
-  `enable_thinking: false` deaktiviert, damit Antworten schnell bleiben.
-- `LLM_API_KEY` – beliebig (llama.cpp prüft keinen Key).
-- `OPENAI_API_KEY` – optional, nur wenn `LLM_BASE_URL` leer ist:
-  dann Chat/Extraktion/Websuche über OpenAI (mit Websuche und PDF-Inputs).
-- `lib/settings.ts` – `MODEL_ENDPOINT_LOCAL`: `true` = Hilfe-Chat läuft über das
-  lokale llama.cpp-Modell, `false` = über OpenRouter (Standard-Modell
-  `openai/gpt-6-luna`, Streaming). Bei `false` wird `OPENROUTER_API_KEY` benütigt.
-- `OPENAI_MODE=auto|live|mock` – erzwingt Modus.
-- `MAIL_MODE=dev` – Kündigungen werden simuliert (Log-Ausgabe), nicht versendet.
+Document processing combines CSV parsing, PDF text extraction and AI vision. AI tasks support a local llama.cpp endpoint or OpenAI; the help chat switches between llama.cpp and OpenRouter through `MODEL_ENDPOINT_LOCAL` in [lib/settings.ts](./lib/settings.ts).
 
-Hinweis: Im lokalen Modus gibt es keine Websuche; die Anbieter-Recherche
-nutzt vorab geprüfte offizielle Links (DAK, AOK, TK, BARMER, Telekom,
-Vodafone, Netflix, Spotify, Amazon).
+The target architecture uses Supabase/PostgreSQL, private cloud storage and a separate worker. See [App_architektur.txt](./App_architektur.txt) for the full design and [implementation decisions](./docs/ap01-anforderungen.md) for MVP deviations.
 
-## Datenhaltung
+## Run Locally
 
-Alles lokal unter `data/` (SQLite-Datei `data/app.db`, Uploads in
-`data/uploads/`). Das Verzeichnis löschen setzt die App zurück.
+Copy `.env.example` to `.env` and configure the required endpoints and keys.
 
-## Funktionsumfang (MVP)
+```sh
+npm install
+npm run dev
+```
 
-- Anmeldung (E-Mail/Passwort), Fälle, Familien-Einladungen per Code
-  mit Rollen (Verantwortlich / Bearbeitet / Nur ansehen) und
-  separatem Kündigungsfreigabe-Recht.
-- Konten: Label, Bank, maskierte IBAN, Kontostand mit Stichtag.
-- Dokumenten-Upload (PDF, JPG, PNG, CSV) pro Konto oder als
-  Sterbeurkunde; automatische Auswertung (CSV deterministisch,
-  Text-PDF per Parser, Bild/PDF ohne Text per OpenAI-Vision).
-- Vertragserkennung aus wiederkehrenden Abbuchungen mit Begründung,
-  Sicherheit und zugehörigen Buchungen; manuelle Verträge möglich.
-- Vertragsübersicht mit Monatskosten, Status, offizieller Anbieterseite
-  (Websuche via OpenAI, sonst vorab geprüfte Links) und Abrufdatum.
-- Kündigung: Einzel- und Sammelauswahl, Vorschau mit Brieftext,
-  ausdrückliche Freigabe, Statusverlauf (Freigegeben → Versendet →
-  Bestätigung → Beendet). Portal-Anbieter (z. B. Netflix) erzeugen
-  eine Aufgabe mit offiziellem Link statt eines Versands.
-- Checkliste „Nächste Schritte im Sterbefall“ mit Quellen.
-- Hilfe-Chat (lokal oder OpenRouter, Streaming) – gibt keine
-  Kündigungen frei.
-- Bestatter-Rubrik mit Kontaktdaten.
+Open `http://localhost:3000`. For production, run `npm run build` followed by `npm start`.
 
-## Architektur
+Key settings:
 
-Details in `App_architektur.txt`; dokumentierte Abweichungen und
-Entscheidungen in `docs/ap01-anforderungen.md`. Kernmodule:
+- `LLM_BASE_URL` / `LLM_API_KEY`: local OpenAI-compatible endpoint for extraction and related AI tasks; otherwise configure `OPENAI_API_KEY`.
+- `OPENROUTER_API_KEY`: required for the help chat when `MODEL_ENDPOINT_LOCAL=false` (the current default).
+- `OPENAI_MODE=auto|live|mock`: select AI operation mode.
+- `MAIL_MODE=dev`: simulate email delivery; live email transport is not implemented.
+- `APP_BASE_URL`: local or public application URL.
 
-- `lib/contracts.ts` – Vertragserkennung (rein, getestet)
-- `lib/extract.ts` – CSV-/PDF-/Vision-Extraktion
-- `lib/jobs.ts` – Hintergrund-Jobs (Dokumente, Recherche, Versand)
-- `lib/cancellation.ts` – Vorschau, Brief, Portal-Logik
-- `lib/permissions.ts` – Rollen und Fall-Zugriff (zentrale Prüfung)
+Run `npm test` for domain logic checks and `node smoke-test.mjs` for end-to-end checks against a running production server.
 
-## Grenzen (bewusst)
+## Limitations
 
-- Keine Bankanbindung: API Zugang zu finAPI vorbereitet.
-- „Versendet“ ≠ „gekündigt“; Wir garantieren den Zugang nicht die Rechtsmäßige Kündigung
-- Keine Rechtsberatung; Inhalte sind Entscheidungshilfe.
+- No bank connection yet; finAPI API access is prepared.
+- “Sent” does not mean “cancelled”: delivery is guaranteed, but legally effective cancellation is not.
+- No legal advice; content supports decision-making.
