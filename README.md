@@ -1,4 +1,5 @@
-# Stillstand – MVP Nachlass- und Vertragsverwaltung
+# Innovation Management
+Nachhall – MVP Nachlass- und Vertragsverwaltung
 
 Ruhige React-Web-App für Angehörige nach einem Sterbefall (Deutschland):
 Konten und Kontoauszüge verwalten, Verträge automatisch erkennen,
@@ -82,8 +83,6 @@ Entscheidungen in `docs/ap01-anforderungen.md`. Kernmodule:
 
 ## Grenzen (bewusst)
 
-- Keine Bankanbindung; Auszüge werden hochgeladen.
-- Wiederkehrende Zahlung = Vorschlag, nie automatische Kündigung.
-- „Versendet“ ≠ „gekündigt“; Beendigung nur nach Bestätigung.
-- Demo-Versand (MAIL_MODE=dev): Briefe werden nur protokolliert.
+- Keine Bankanbindung: API Zugang zu finAPI vorbereitet.
+- „Versendet“ ≠ „gekündigt“; Wir garantieren den Zugang nicht die Rechtsmäßige Kündigung
 - Keine Rechtsberatung; Inhalte sind Entscheidungshilfe.
